@@ -10,7 +10,7 @@ using task.Src.Domain.Entities.Identity;
 namespace task.Src.Application.Auth.Commands;
 
 public record LoginCommand(
-    string Email,
+    string UsernameOrEmail,
     string Password
     ) : IRequest<LoginResult>;
 
@@ -27,7 +27,10 @@ public class LoginCommandHandler(
 {
     public async Task<LoginResult> Handle(LoginCommand request, CancellationToken cancellationToken)
     {
-        var user = await userManager.FindByEmailAsync(request.Email);
+        var user = request.UsernameOrEmail.Contains("@")
+            ? await userManager.FindByEmailAsync(request.UsernameOrEmail)
+            : await userManager.FindByNameAsync(request.UsernameOrEmail);
+
         if (user == null)
             return new LoginResult(false, ErrorMessage: "Usuário ou senha inválidos.");
 

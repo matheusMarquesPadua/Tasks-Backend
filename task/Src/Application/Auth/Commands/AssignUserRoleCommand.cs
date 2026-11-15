@@ -8,7 +8,7 @@ namespace task.Src.Application.Auth.Commands;
 public record AssignUserRoleCommand(
     int UserId,
     int OrganizationUnitId, 
-    string RoleName,
+    string RoleName,  
     bool CanAssignTasks
  ) : IRequest<bool>;
 
