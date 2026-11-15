@@ -20,6 +20,14 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int>
     {
         base.OnModelCreating(builder);
 
+        builder.Entity<ApplicationUser>(entity =>
+        {
+            entity.Property(u => u.FullName)
+                .IsRequired()
+                .HasMaxLength(100)
+                .HasDefaultValue("");
+        });
+
         builder.Entity<OrganizationUnit>()
             .HasMany(o => o.Children)
             .WithOne(o => o.ParantUnit)
@@ -27,6 +35,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int>
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.Entity<OrganizationUnit>().HasQueryFilter(o => o.DeleteAt == null);
+
+        builder.Entity<UserUnitRole>().HasQueryFilter(ur => ur.OrganizationUnit.DeleteAt == null);
 
         builder.Entity<UserUnitRole>()
             .HasOne(ur => ur.User)
