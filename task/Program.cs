@@ -16,8 +16,9 @@ using FluentValidation;
 using task.Src.API.Middlewares;
 using task.Src.Infrastructure.Data.Context;
 using task.Src.Infrastructure.Services.Email;
-using task.Src.Domain.Entities.Identity;
+using task.Src.Infrastructure.Data.Seed;
 using task.Src.Infrastructure.Services;
+using task.Src.Domain.Entities.Identity;
 using task.Src.Application.Common.Behaviors;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -125,9 +126,14 @@ builder.Services.AddOpenApi(options =>
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    await IdentitySeeder.SeedRolesAsync(scope.ServiceProvider);
+}
 // ----------------------------------------------------------------
 // 2. PIPELINE DE REQUISIÇÕES (Middlewares)
 // ----------------------------------------------------------------
+
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
